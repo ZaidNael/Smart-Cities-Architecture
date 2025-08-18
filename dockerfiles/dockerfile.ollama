@@ -1,0 +1,16 @@
+FROM ollama/ollama:latest
+
+# Install curl and bash
+CMD ["bash", "-c", "apt-get update && apt-get install -y bash python3 && rm -rf /var/lib/apt/lists/*"] 
+
+# Copy the entrypoint script into the container
+COPY /ollama/entrypoint.sh /entrypoint.sh
+
+# Make the script executable
+RUN chmod +x /entrypoint.sh
+
+# Set the entrypoint to the script
+ENTRYPOINT ["/entrypoint.sh"]
+
+# Expose the port the service will be running on
+EXPOSE 11434

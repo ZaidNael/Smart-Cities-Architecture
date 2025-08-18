@@ -1,0 +1,31 @@
+FROM php:8.3-apache
+
+# Copy configuration files and app files
+COPY /apache/apache2.conf /etc/apache2/apache2.conf
+COPY /html/ /var/www/html
+
+# Install necessary packages and PostgreSQL extension
+RUN apt-get update && apt-get upgrade -y && \
+    apt-get install -y vim zip unzip curl libzip-dev libpq-dev && \
+    docker-php-ext-install pdo pdo_pgsql && \
+    a2enmod rewrite headers
+
+RUN chown -R www-data:www-data /var/www/html && \
+    chmod -R 755 /var/www/html
+
+RUN mkdir -p /var/lib/php/sessions && chown www-data:www-data /var/lib/php/sessions && \
+    mkdir -p /var/log/apache2 && chown www-data:www-data /var/log/apache2 && \
+    mkdir -p /var/log/php && chown www-data:www-data /var/log/php && \
+    mkdir -p /var/log/postgresql && chown www-data:www-data /var/log/postgresql && \
+    mkdir -p /var/log/php-fpm && chown www-data:www-data /var/log/php-fpm && \
+    echo 'session.save_path="/var/lib/php/sessions"' >> /usr/local/etc/php/conf.d/session.ini 
+    
+    # Ensure proper permissions for app data folder (adjust path as needed)
+RUN chown -R www-data:www-data /var/www/html/app/data/upload-file && \
+    chmod -R 755 /var/www/html/app/data/upload-file && \
+    # Ensure /tmp is writable by www-data
+    chown -R www-data:www-data /tmp && \
+    chmod -R 1777 /tmp
+
+# Expose port 80
+EXPOSE 80

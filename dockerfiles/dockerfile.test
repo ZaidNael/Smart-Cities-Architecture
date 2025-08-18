@@ -1,0 +1,71 @@
+# test.Dockerfile
+
+FROM python:3.11-slim
+
+# Install test tools and PostgreSQL CLI
+RUN apt-get update && apt-get install -y \
+    curl wget netcat-openbsd iputils-ping gnupg2 \
+    postgresql-client libpq-dev gcc musl-dev && \
+    rm -rf /var/lib/apt/lists/*
+# Optional: Copy test scripts into container
+WORKDIR /tests
+COPY /tests /tests
+COPY /html /tests/html
+COPY /python /tests/python
+COPY /dockerfiles /tests/dockerfiles 
+COPY /tests/pytest.ini /tests/pytest.ini
+
+RUN pip install --upgrade pip && \
+    pip install \
+    pytest httpie requests chromadb locust locust-plugins \
+    pytest-cov pytest-html pytest-xdist pytest-timeout \
+    pytest-random-order pytest-benchmark pytest-mock \
+    pytest-asyncio pytest-factoryboy pytest-flask langchain_experimental \
+    pytest-django pytest-selenium pytest-factoryboy && \
+    pip install -r /tests/python/requirements.txt && \
+    pip install -r /tests/requirements.txt
+RUN python -m nltk.downloader stopwords
+ENV PYTHONPATH=/tests/python
+
+# Set default command (can be overridden)
+CMD ["/bin/bash", "-c", "pytest --disable-warnings --tb=short --html=/tests/report.html"]
+
+# هيك معدل # ✅ test.Dockerfile
+
+# FROM python:3.11-slim
+
+# # 🔧 Install required OS packages
+# RUN apt-get update && apt-get install -y \
+#     curl wget netcat-openbsd iputils-ping gnupg2 \
+#     postgresql-client libpq-dev gcc musl-dev && \
+#     rm -rf /var/lib/apt/lists/*
+
+# # 📂 Set working directory
+# WORKDIR /tests
+
+# # 📥 Copy test files and source code into container
+# COPY /tests /tests
+# COPY /html /tests/html
+# COPY /python /tests/python
+# COPY /dockerfiles /tests/dockerfiles
+# COPY /tests/pytest.ini /tests/pytest.ini
+
+# # 🐍 Install Python packages and plugins
+# RUN pip install --upgrade pip && \
+#     pip install \
+#     pytest httpie requests chromadb locust locust-plugins \
+#     pytest-cov pytest-html pytest-xdist pytest-timeout \
+#     pytest-random-order pytest-benchmark pytest-mock \
+#     pytest-asyncio pytest-factoryboy pytest-flask langchain_experimental \
+#     pytest-django pytest-selenium && \
+#     pip install -r /tests/python/requirements.txt && \
+#     pip install -r /tests/requirements.txt
+
+# # 🧠 Download nltk stopwords if needed
+# RUN python -m nltk.downloader stopwords
+
+# # 🧭 Set PYTHONPATH to find internal modules
+# ENV PYTHONPATH=/tests/python
+
+# # 🚀 Run pytest by default
+# CMD ["pytest"]

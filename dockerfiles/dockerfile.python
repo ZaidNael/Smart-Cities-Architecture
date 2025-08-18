@@ -1,0 +1,29 @@
+FROM python:3.11-slim
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    build-essential \
+    curl \
+    libpq-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN pip install nltk && \
+    python3 -m nltk.downloader stopwords
+
+# Set the working directory in the container
+WORKDIR /python
+COPY /python/requirements.txt .
+
+# ✅ Install Rust & Python dependencies
+RUN bash -c "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y && \
+    source \$HOME/.cargo/env && \
+    pip install --upgrade pip && \
+    pip install -r requirements.txt"
+
+# Copy the current directory contents into the container at /python
+COPY . /python
+
+# Set the command to run your application
+CMD ["uvicorn", "main:app", "--host", "::", "--port", "5000", "--workers", "4"]
+
+EXPOSE 5000

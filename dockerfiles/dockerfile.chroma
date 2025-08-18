@@ -1,0 +1,3 @@
+FROM chromadb/chroma:0.6.4.dev379
+
+EXPOSE 8000

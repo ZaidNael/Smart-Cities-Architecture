@@ -1,0 +1,10 @@
+FROM certbot/certbot:v2.10.0
+
+RUN mkdir -p /var/www/certbot
+
+COPY /certbot/entrypoint.sh /entrypoint.sh
+
+# Make the script executable
+RUN chmod +x /entrypoint.sh
+
+ENTRYPOINT [ "/entrypoint.sh" ]
